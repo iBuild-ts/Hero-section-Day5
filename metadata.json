@@ -1,0 +1,6 @@
+{
+  "name": "Luxury Real Estate and Architecture Website",
+  "description": "An ultra-luxury real estate and architecture website featuring an immersive parallax sky-drop hero banner with drifting clouds and interactive properties.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
