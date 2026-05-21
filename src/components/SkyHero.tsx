@@ -10,16 +10,19 @@ import {
   VolumeX, 
   RotateCcw,
   Sparkles,
-  RefreshCw
+  RefreshCw,
+  Sun,
+  Moon
 } from "lucide-react";
 import SplittingHouse, { HOUSES } from "./SplittingHouse";
 
 interface SkyHeroProps {
   timeOfDay: string;
+  setTimeOfDay?: (time: any) => void;
   onOpenConsultation: () => void;
 }
 
-export default function SkyHero({ timeOfDay, onOpenConsultation }: SkyHeroProps) {
+export default function SkyHero({ timeOfDay, setTimeOfDay, onOpenConsultation }: SkyHeroProps) {
   const [houseIndex, setHouseIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
   const [hoverPosition, setHoverPosition] = useState({ x: 0, y: 0 });
@@ -197,6 +200,17 @@ export default function SkyHero({ timeOfDay, onOpenConsultation }: SkyHeroProps)
     playSplitSound();
   };
 
+  const handleToggleDayNight = () => {
+    if (setTimeOfDay) {
+      if (timeOfDay === "night") {
+        setTimeOfDay("day");
+      } else {
+        setTimeOfDay("night");
+      }
+      playSplitSound();
+    }
+  };
+
   // Celestial backdrops relative to times of day
   const getTimeSkyFilter = () => {
     switch (timeOfDay) {
@@ -305,7 +319,7 @@ export default function SkyHero({ timeOfDay, onOpenConsultation }: SkyHeroProps)
         )}
       </AnimatePresence>
 
-      {/* 1. Backdrop Day Blue Sky representing a clear path to the horizon */}
+      {/* 1. Backdrop Day/Night Sky representing a clear path to the horizon */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <img
           src={skyBackgroundUrl}
@@ -313,6 +327,112 @@ export default function SkyHero({ timeOfDay, onOpenConsultation }: SkyHeroProps)
           alt="Celestial backdrop"
           className={`w-full h-full object-cover transition-all duration-[2400ms] ease-out ${getTimeSkyFilter()} scale-[1.015]`}
         />
+
+        {/* --- MOON & STARFIELD (Night Sky Celestial Bodies) --- */}
+        {timeOfDay === "night" && (
+          <>
+            {/* Real-time twinkling star-cloud clusters (with slow coordinates drifting) */}
+            <div className="absolute inset-0 z-0">
+              {[...Array(24)].map((_, i) => {
+                const size = Math.random() * 2 + 1;
+                const left = Math.random() * 100;
+                const top = Math.random() * 70;
+                const duration = 2.5 + Math.random() * 4.5;
+                const delay = Math.random() * 2;
+                return (
+                  <motion.div
+                    key={`star-${i}`}
+                    animate={{
+                      opacity: [0.15, 0.95, 0.15],
+                      scale: [0.6, 1.3, 0.6],
+                      x: [0, (Math.random() - 0.5) * 15],
+                      y: [0, (Math.random() - 0.5) * 12],
+                    }}
+                    transition={{
+                      repeat: Infinity,
+                      duration: duration,
+                      delay: delay,
+                      ease: "easeInOut",
+                    }}
+                    className="absolute bg-white rounded-full shadow-[0_0_6px_2px_rgba(255,255,255,0.85)] z-0"
+                    style={{
+                      width: `${size}px`,
+                      height: `${size}px`,
+                      left: `${left}%`,
+                      top: `${top}%`,
+                    }}
+                  />
+                );
+              })}
+            </div>
+
+            {/* Glowing Luminous Celestial Moon in active floating motion */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.6, y: 40 }}
+              animate={{ 
+                opacity: 1, 
+                scale: 1, 
+                x: hoverPosition.x * -15,
+                y: hoverPosition.y * -10
+              }}
+              transition={{
+                opacity: { duration: 1.2 },
+                scale: { duration: 1.2 },
+                y: { type: "spring", stiffness: 35 }
+              }}
+              className="absolute top-[14%] right-[16%] w-28 h-28 md:w-36 md:h-36 rounded-full flex items-center justify-center select-none z-[1]"
+            >
+              {/* Blueish moon aura light scattering */}
+              <div 
+                className="absolute inset-0 rounded-full bg-indigo-350/25 blur-[30px]"
+                style={{
+                  boxShadow: "0 0 90px 25px rgba(224, 231, 255, 0.55)",
+                }}
+              />
+              {/* Crescent representation */}
+              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-indigo-50 to-white shadow-inner" style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)" }}>
+                {/* Overlay circle dynamically positioned to carve out a beautiful crescent */}
+                <div className="absolute top-[6%] left-[22%] w-[88%] h-[88%] rounded-full bg-[#1c223a]" />
+              </div>
+            </motion.div>
+          </>
+        )}
+
+        {/* --- SUN (Daytime Radiant Star in active floating motion) --- */}
+        {timeOfDay !== "night" && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.7, y: -40 }}
+            animate={{ 
+              opacity: 1, 
+              scale: 1, 
+              rotate: 360,
+              x: hoverPosition.x * -20,
+              y: hoverPosition.y * -12
+            }}
+            transition={{
+              rotate: {
+                repeat: Infinity,
+                duration: 45,
+                ease: "linear",
+              },
+              opacity: { duration: 1 },
+              y: { type: "spring", stiffness: 35 }
+            }}
+            className="absolute top-[12%] right-[18%] w-32 h-32 md:w-44 md:h-44 rounded-full flex items-center justify-center select-none z-[1]"
+          >
+            {/* Highly customized atmospheric sunlight rays and corona glowing scatter */}
+            <div 
+              className="absolute inset-0 rounded-full bg-amber-400/30 blur-[40px]"
+              style={{
+                boxShadow: "0 0 100px 30px rgba(251, 191, 36, 0.7), 0 0 160px 60px rgba(253, 224, 71, 0.4)",
+              }}
+            />
+            {/* Core golden radiant orb */}
+            <div className="absolute inset-4 rounded-full bg-gradient-to-br from-amber-300 via-yellow-100 to-white shadow-lg shadow-yellow-200/50" />
+            <div className="absolute inset-[-10%] rounded-full border border-yellow-200/20 animate-spin" style={{ animationDuration: '20s' }} />
+          </motion.div>
+        )}
+
         {/* Soft daylight base gradient */}
         <div className="absolute inset-x-0 bottom-0 h-[38vh] bg-gradient-to-t from-white via-white/80 to-transparent z-10" />
       </div>
@@ -325,10 +445,12 @@ export default function SkyHero({ timeOfDay, onOpenConsultation }: SkyHeroProps)
           referrerPolicy="no-referrer"
           alt="Atmospheric Mist Stream"
           style={{ 
-            opacity: 0.22,
+            opacity: timeOfDay === "night" ? 0.35 : 0.22,
             x: hoverPosition.x * -18
           }}
-          className="absolute -top-16 left-[-15%] w-[130%] h-[60%] object-cover mix-blend-normal filter blur-[1px] animate-cloud-drift-slow"
+          className={`absolute -top-16 left-[-15%] w-[130%] h-[60%] object-cover mix-blend-normal filter blur-[1px] animate-cloud-drift-slow transition-all duration-1000 ${
+            timeOfDay === "night" ? "brightness-[0.4] saturate-[0.6] hue-rotate-[220deg]" : "brightness-[1.15] saturate-[0.8]"
+          }`}
         />
 
         {/* Counter active medium-depth drifting cloud overlay */}
@@ -337,11 +459,13 @@ export default function SkyHero({ timeOfDay, onOpenConsultation }: SkyHeroProps)
           referrerPolicy="no-referrer"
           alt="Stratum Stream"
           style={{ 
-            opacity: 0.12,
+            opacity: timeOfDay === "night" ? 0.25 : 0.12,
             x: hoverPosition.x * 20,
             y: hoverPosition.y * 10
           }}
-          className="absolute top-24 right-[-10%] w-[110%] h-[45%] object-cover mix-blend-color-burn filter blur-[2px] animate-cloud-drift-reverse"
+          className={`absolute top-24 right-[-10%] w-[110%] h-[45%] object-cover mix-blend-color-burn filter blur-[2px] animate-cloud-drift-reverse transition-all duration-1000 ${
+            timeOfDay === "night" ? "brightness-[0.3] saturate-[0.5] hue-rotate-[220deg]" : "brightness-[1.1] saturate-[0.8]"
+          }`}
         />
 
         {/* Extra continuous cinematic horizontally flowing back clouds (dynamic wind speed vectors) */}
@@ -349,16 +473,20 @@ export default function SkyHero({ timeOfDay, onOpenConsultation }: SkyHeroProps)
           src={cloudImageUrl}
           referrerPolicy="no-referrer"
           alt="Constant Wind Flow Left"
-          className="absolute top-[16%] left-[-25%] w-[65%] opacity-20 filter blur-[4px] animate-wind-left"
+          className={`absolute top-[16%] left-[-25%] w-[65%] filter blur-[4px] animate-wind-left transition-all duration-1000 ${
+            timeOfDay === "night" ? "opacity-35 brightness-[0.35] saturate-[0.6] hue-rotate-[220deg]" : "opacity-20"
+          }`}
         />
         <motion.img
           src={cloudImageUrl}
           referrerPolicy="no-referrer"
           alt="Constant Wind Flow Right"
-          className="absolute top-[38%] right-[-25%] w-[65%] opacity-15 filter blur-[3px] animate-wind-right"
+          className={`absolute top-[38%] right-[-25%] w-[65%] filter blur-[3px] animate-wind-right transition-all duration-1000 ${
+            timeOfDay === "night" ? "opacity-30 brightness-[0.35] saturate-[0.6] hue-rotate-[220deg]" : "opacity-15"
+          }`}
         />
 
-        {/* Floating cinematic ambient light particles that simulate 3D solar reflections */}
+        {/* Floating cinematic ambient light particles that simulate 3D solar/lunar reflections */}
         <div className="absolute inset-0 z-10 pointer-events-none">
           {[...Array(6)].map((_, i) => (
             <motion.div
@@ -379,9 +507,13 @@ export default function SkyHero({ timeOfDay, onOpenConsultation }: SkyHeroProps)
                 duration: 8 + Math.random() * 12, 
                 ease: "easeInOut" 
               }}
-              className="absolute w-2.5 h-2.5 rounded-full bg-amber-200/40 blur-[1.5px]"
+              className={`absolute w-2.5 h-2.5 rounded-full blur-[1.5px] transition-colors duration-1000 ${
+                timeOfDay === "night" ? "bg-indigo-200/30" : "bg-amber-200/40"
+              }`}
               style={{
-                boxShadow: "0 0 10px 4px rgba(251, 191, 36, 0.2)"
+                boxShadow: timeOfDay === "night" 
+                  ? "0 0 10px 4px rgba(165, 180, 252, 0.2)" 
+                  : "0 0 10px 4px rgba(251, 191, 36, 0.2)"
               }}
             />
           ))}
@@ -390,6 +522,19 @@ export default function SkyHero({ timeOfDay, onOpenConsultation }: SkyHeroProps)
 
       {/* 3. Small discrete controllers at the right corner */}
       <div className="absolute right-6 sm:right-10 top-24 sm:top-28 z-40 flex flex-col gap-2.5">
+        {/* Dynamic Day / Night Quick Action Controller */}
+        <button
+          onClick={handleToggleDayNight}
+          className={`p-2.5 rounded-full border transition-all duration-300 shadow-xl cursor-pointer ${
+            timeOfDay === "night" 
+              ? "bg-slate-900 border-indigo-500 text-amber-300 hover:text-amber-200 hover:scale-105" 
+              : "bg-white border-amber-300 text-amber-500 hover:bg-amber-50 hover:scale-105"
+          }`}
+          title={timeOfDay === "night" ? "Switch back to radiant Golden Day Style" : "Switch to starry Midnight Style"}
+        >
+          {timeOfDay === "night" ? <Sun className="w-3.5 h-3.5 animate-pulse" /> : <Moon className="w-3.5 h-3.5" />}
+        </button>
+
         <button
           onClick={() => setIsMuted(!isMuted)}
           className={`p-2.5 rounded-full border transition-all duration-300 shadow-xl cursor-pointer ${
@@ -496,7 +641,11 @@ export default function SkyHero({ timeOfDay, onOpenConsultation }: SkyHeroProps)
               x: hoverPosition.x * -20,
               y: hoverPosition.y * -8
             }}
-            className="absolute left-[-22%] bottom-[-5%] w-[68%] sm:w-[50%] max-h-[35vh] object-contain mix-blend-normal opacity-[0.94] filter brightness-135 saturate-50 blur-[1px] animate-cloud-left"
+            className={`absolute left-[-22%] bottom-[-5%] w-[68%] sm:w-[50%] max-h-[35vh] object-contain mix-blend-normal opacity-[0.94] blur-[1px] animate-cloud-left transition-all duration-1000 ${
+              timeOfDay === "night"
+                ? "filter brightness-[0.45] saturate-[0.65] hue-rotate-[220deg] contrast-[1.1]"
+                : "filter brightness-135 saturate-50"
+            }`}
           />
 
           {/* Bottom Right Frame Cloud (contrary continuous float + cursor offset tracking) */}
@@ -508,7 +657,11 @@ export default function SkyHero({ timeOfDay, onOpenConsultation }: SkyHeroProps)
               x: hoverPosition.x * 20,
               y: hoverPosition.y * -8
             }}
-            className="absolute right-[-22%] bottom-[-5%] w-[68%] sm:w-[50%] max-h-[35vh] object-contain mix-blend-normal opacity-[0.94] filter brightness-135 saturate-50 blur-[1px] animate-cloud-right"
+            className={`absolute right-[-22%] bottom-[-5%] w-[68%] sm:w-[50%] max-h-[35vh] object-contain mix-blend-normal opacity-[0.94] blur-[1px] animate-cloud-right transition-all duration-1000 ${
+              timeOfDay === "night"
+                ? "filter brightness-[0.45] saturate-[0.65] hue-rotate-[220deg] contrast-[1.1]"
+                : "filter brightness-135 saturate-50"
+            }`}
           />
 
           {/* Bottom Transition fog overlay blending sky with layout container */}
@@ -520,7 +673,11 @@ export default function SkyHero({ timeOfDay, onOpenConsultation }: SkyHeroProps)
               x: hoverPosition.x * 4,
               y: hoverPosition.y * 4
             }}
-            className="absolute bottom-[-18%] left-[-10%] w-[120%] max-h-[22vh] object-cover mix-blend-normal opacity-95 filter brightness-140 saturate-50 blur-[2px]"
+            className={`absolute bottom-[-18%] left-[-10%] w-[120%] max-h-[22vh] object-cover mix-blend-normal opacity-95 blur-[2px] transition-all duration-1000 ${
+              timeOfDay === "night"
+                ? "filter brightness-[0.5] saturate-[0.65] hue-rotate-[220deg]"
+                : "filter brightness-140 saturate-50"
+            }`}
           />
 
           {/* Light sunlight scattering reflection overlay at the center bottom to merge clouds natively */}

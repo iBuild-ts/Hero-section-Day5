@@ -32,6 +32,7 @@ export default function App() {
       {/* Immersive 100vh Sky-Fall Hero Banner and interactive cockpit */}
       <SkyHero 
         timeOfDay={timeOfDay} 
+        setTimeOfDay={setTimeOfDay}
         onOpenConsultation={handleOpenConsultation}
       />
 
